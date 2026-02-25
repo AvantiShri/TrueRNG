@@ -1,11 +1,11 @@
 TrueRNG Utilities
 =================
-Scripts and Utilities for the TrueRNG and TrueRNGpro Random Number Generators
+Scripts and Utilities for the TrueRNG and TrueRNGpro Random Number Generators. Fork of the original TrueRNG repository that has a pip installable library with reusable functionality. 
 
 Devices and information available at: https://ubld.it/products/
 ---------------------------------------------------------------
 
-Python Package (`truerng`)
+Python Package (`truerng`) (specific to this fork)
 --------------------------
 
 This repository includes a pip-installable `truerng` Python package that provides the core functionality as a reusable library. The standalone scripts (listed below) are preserved and continue to work as before.
@@ -84,7 +84,7 @@ truerng/
 | `DEVICE_TYPES` | Dict mapping USB VID:PID strings to device type names |
 | `THRESHOLDS` | Dict mapping device type names to test threshold classes |
 
-Standalone Scripts
+Standalone Scripts (from the original repository; not modified)
 ==================
 
 Tools (Windows and Linux)
