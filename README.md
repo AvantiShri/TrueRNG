@@ -5,6 +5,88 @@ Scripts and Utilities for the TrueRNG and TrueRNGpro Random Number Generators
 Devices and information available at: https://ubld.it/products/
 ---------------------------------------------------------------
 
+Python Package (`truerng`)
+--------------------------
+
+This repository includes a pip-installable `truerng` Python package that provides the core functionality as a reusable library. The standalone scripts (listed below) are preserved and continue to work as before.
+
+### Install
+
+```bash
+# Editable install (from the repo root)
+pip install -e .
+
+# With optional dependencies
+pip install -e .[windows]   # includes winregistry for detailed Windows device discovery
+pip install -e .[usb]       # includes pyusb
+pip install -e .[test]      # includes matplotlib and numpy
+pip install -e .[words]     # includes nltk
+pip install -e .[all]       # all optional dependencies
+```
+
+Only `pyserial` is a hard dependency.
+
+### Usage
+
+```python
+# Auto-discover a device and read random bytes
+from truerng import TrueRNGDevice
+
+with TrueRNGDevice() as rng:
+    data = rng.read(1024)
+    print(f"Got {len(data)} random bytes")
+
+# Specify a port and operating mode
+with TrueRNGDevice(port='COM6', mode='MODE_RNG1WHITE') as rng:
+    data, elapsed, rate = rng.read_with_stats(102400)
+    print(f"Read at {rate:.3f} Mbits/s")
+
+# List connected devices
+from truerng import find_devices
+for dev in find_devices():
+    print(f"{dev['device_type']} on {dev['port']}")
+
+# Low-level mode change
+from truerng import mode_change
+mode_change('MODE_RNGDEBUG', '/dev/ttyACM0')
+
+# List available modes
+from truerng import list_modes
+print(list_modes())
+```
+
+### Package Structure
+
+```
+truerng/
+    __init__.py         # Public API re-exports
+    constants.py        # USB VID/PIDs, mode baudrates, test thresholds
+    exceptions.py       # Typed exceptions (DeviceNotFoundError, etc.)
+    discovery.py        # find_devices(), find_first_device(), registry/lsusb helpers
+    modes.py            # mode_change() - knock sequence and mode switching
+    serial_utils.py     # open_serial(), read_bytes(), cleanup()
+    device.py           # TrueRNGDevice context manager class
+    _registry.py        # Windows registry discovery (lazy import)
+    _linux.py           # Linux helpers (lsusb firmware version, stty fix)
+```
+
+### API Reference
+
+| Function / Class | Description |
+|---|---|
+| `TrueRNGDevice(port, mode, timeout)` | High-level device class with context manager support |
+| `find_devices(port=None)` | Scan for all connected TrueRNG devices |
+| `find_first_device(port=None)` | Find the first connected device or raise `DeviceNotFoundError` |
+| `get_device_info_from_registry()` | Detailed Windows registry device info |
+| `mode_change(mode, port)` | Send the knock sequence to change device mode |
+| `list_modes()` | Return dict of available mode names and baudrates |
+| `MODE_BAUDRATES` | Dict mapping mode names to baudrates |
+| `DEVICE_TYPES` | Dict mapping USB VID:PID strings to device type names |
+| `THRESHOLDS` | Dict mapping device type names to test threshold classes |
+
+Standalone Scripts
+==================
+
 Tools (Windows and Linux)
 -------------------------
 * **truerng_find.py**:	Scans COM ports and identifies all connected TrueRNG devices
